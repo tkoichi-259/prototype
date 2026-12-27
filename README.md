@@ -1,0 +1,78 @@
+# prototype
+
+写真も動画素材も使わず、コードだけで描いた短い映像の作品集。
+映像はすべて時刻だけから決まる関数で、同じ時刻なら何度描いても同じ絵になる。ブラウザでの再生と、1080p の動画の書き出しは、同じコードで動く。
+
+**[ギャラリーを開く](https://tkoichi-259.github.io/prototype/)**
+
+## 作品
+
+<!-- WORKS:START -->
+|  | 作品 | 長さ | 技術 | 日付 | 状態 |
+| --- | --- | --- | --- | --- | --- |
+| <a href="works/002-cedar-pollen/"><img src="works/002-cedar-pollen/preview/poster.jpg" width="240" alt=""></a> | **[スギ花粉の飛散](works/002-cedar-pollen/)**<br>枝先から零れた花粉が、山を越えて光の輪を作るまで | 40 秒 | Three.js / GLSL | 2026-12-27 | 公開 |
+| <a href="works/001-one-circle/"><img src="works/001-one-circle/preview/poster.jpg" width="240" alt=""></a> | **[ひとつの円](works/001-one-circle/)**<br>カットなしで変わり続け、最初の円に戻るループ | 23.4 秒 | Canvas 2D / WebGL 2 | 2026-12-23 | 公開 |
+<!-- WORKS:END -->
+
+この表は [works.json](works.json) から自動で作っている。手で書き換えない。
+
+## 手元で見る
+
+ビルドは要らない。リポジトリの直下でサーバーを立てて <http://localhost:8000/> を開く（ファイルを直接開くとモジュールを読み込めない）。
+
+```bash
+python3 -m http.server 8000
+```
+
+- WebGL 2 に対応したブラウザが要る
+- 作品ページは無音。音は動画の書き出しで付く
+- 再生中は端末の速さに合わせて重ねる枚数と解像度を変え、止めると動画と同じ品質で描き直す（遅い端末では、待たせない範囲の品質にする）
+- 操作: クリックかスペースで一時停止、左右キーで 1 秒移動。`?t=9.5` を付けると、その時刻の静止画で開く
+
+## 動画に書き出す
+
+[HyperFrames](https://www.npmjs.com/package/hyperframes) 0.10.49 と FFmpeg、Node.js 22 以上、音に Python 3 を使う。
+
+```bash
+pip install -r shared/audio/requirements.txt
+./scripts/render.sh 001-one-circle              # works/001-one-circle/renders/one-circle.mp4
+./scripts/render.sh 002-cedar-pollen --start 9 --end 11   # 一部だけ（cedar-pollen_9-11.mp4）
+./scripts/qa.sh 001-one-circle                  # 解像度・fps・長さ・音量・黒い場面・一覧画像
+```
+
+HyperFrames・FFmpeg・Python の場所は環境変数で指定できる。
+
+| 変数 | 既定 |
+|---|---|
+| `HYPERFRAMES_BIN` | PATH の `hyperframes`。無ければ `npx` で 0.10.49 を使う |
+| `FFMPEG_BIN` / `FFPROBE_BIN` | `ffmpeg` / `ffprobe` |
+| `PYTHON_BIN` | `python3`（numpy と scipy が要る） |
+| `RENDER_QUALITY` | `delivery` |
+
+書き出した動画と音は git に入れない。
+
+## 作品を足す
+
+```bash
+./scripts/new-work.sh night-rain --template three-video --title "夜の雨"
+```
+
+次の番号のフォルダが `works/` にでき、`works.json` と上の表に「制作中」として載る。制作中の作品はギャラリーに出ない（`?drafts=1` を付けると見える）。
+作り方の決まりと公開前の確認は [docs/creating-a-work.md](docs/creating-a-work.md) にある。
+
+## 構成
+
+| 場所 | 中身 |
+|---|---|
+| `works/NNN-slug/` | 作品。1 つのフォルダで完結し、共通部品だけ `shared/` から読む |
+| `shared/core/` | 時刻の制御と再生 UI、イージング、種から作る乱数、ギャラリー |
+| `shared/shaders/` | GLSL の部品（ノイズ、色の変換） |
+| `shared/audio/` | 音を合成する Python の部品 |
+| `shared/styles/` | ギャラリーと作品ページの CSS |
+| `shared/lib/three/` | Three.js 0.187.0 |
+| `templates/` | 新しい作品の雛形 |
+| `scripts/` | 作品の追加、一覧の更新、書き出し、動画の検査、公開前の検査 |
+
+## ライセンス
+
+[MIT License](LICENSE)。同梱の Three.js も MIT License（[shared/lib/three/LICENSE](shared/lib/three/LICENSE)）。

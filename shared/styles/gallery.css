@@ -1,0 +1,77 @@
+/* 壁の役に徹する。色を持つのは作品だけ */
+:root {
+  --wall: #e9ebeb;
+  --ink: #16191b;
+  --ink-soft: #555c60;
+  --line: #c3c8ca;
+  --gutter: clamp(20px, 5vw, 72px);
+}
+
+* { margin: 0; box-sizing: border-box; }
+
+body {
+  min-height: 100dvh;
+  padding: 0 var(--gutter);
+  background: var(--wall);
+  color: var(--ink);
+  font: 400 15px/1.8 "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+:is(a, button):focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+.head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: clamp(24px, 4vw, 56px);
+  align-items: baseline;
+  padding: clamp(36px, 6vw, 72px) 0 clamp(32px, 4.5vw, 56px);
+}
+.head h1 { font-size: clamp(26px, 2.6vw, 36px); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
+.head p { max-width: 34em; text-wrap: pretty; }
+
+.filter { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 20px; }
+.filter button {
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  cursor: pointer;
+}
+.filter button:hover { color: var(--ink); }
+.filter button[aria-pressed="true"] { color: var(--ink); background: linear-gradient(var(--ink), var(--ink)) 0 calc(100% - 5px) / 100% 1.5px no-repeat; }
+.count { margin-left: 5px; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.message:empty { display: none; }
+
+.works {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(40px, 5vw, 72px) clamp(24px, 4vw, 56px);
+  padding: 0;
+  list-style: none;
+}
+.works a { display: block; text-decoration: none; }
+.frame { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--line); }
+.frame img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.works a:hover img { scale: 1.02; }
+.length { display: block; height: 2px; margin-top: 12px; background: var(--ink); }
+.works h2 { margin-top: 14px; font-size: 20px; font-weight: 600; line-height: 1.5; }
+.works a:hover h2 { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.subtitle { text-wrap: pretty; word-break: auto-phrase; }
+.meta { margin-top: 4px; color: var(--ink-soft); font-size: 13px; }
+
+.foot { padding: clamp(56px, 8vw, 112px) 0 36px; font-size: 13px; }
+.foot a { display: inline-block; padding: 8px 0; }
+
+@media (max-width: 720px) {
+  .head, .works { grid-template-columns: 1fr; }
+  .head { row-gap: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame img { transition: none; }
+}

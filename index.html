@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>prototype — コードで描いた映像</title>
+    <meta name="description" content="写真も動画素材も使わず、コードだけで描いた短い映像の作品集。">
+    <link rel="icon" href="shared/styles/icon.svg">
+    <link rel="stylesheet" href="shared/styles/gallery.css">
+  </head>
+  <body>
+    <header class="head">
+      <h1>prototype</h1>
+      <p>写真も動画素材も使わず、コードだけで描いた短い映像。開くとその場で計算して再生します（音は付きません）。</p>
+    </header>
+    <main>
+      <div class="filter" role="group" aria-label="タグで絞り込む"></div>
+      <p class="message" role="status"></p>
+      <ul class="works"></ul>
+      <noscript><p>作品の一覧を表示するには JavaScript を有効にしてください。</p></noscript>
+    </main>
+    <footer class="foot">
+      <a href="https://github.com/tkoichi-259/prototype">ソースコード（MIT License）</a>
+    </footer>
+    <script type="module" src="shared/core/gallery.js"></script>
+  </body>
+</html>

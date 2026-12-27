@@ -1,0 +1,25 @@
+name: check-public
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          # 全コミットの作成者を調べるため、履歴をすべて取る
+          fetch-depth: 0
+          # 既定では GitHub が作る仮のマージコミットになり、作成者の検査に掛かる
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - run: node scripts/build-catalog.mjs --check
+      - run: ./scripts/check-public.sh

@@ -1,0 +1,32 @@
+{
+  "works": [
+    {
+      "id": "001",
+      "slug": "one-circle",
+      "title": "ひとつの円",
+      "subtitle": "カットなしで変わり続け、最初の円に戻るループ",
+      "date": "2026-12-23",
+      "durationSec": 23.4,
+      "fps": 60,
+      "tech": ["Canvas 2D", "WebGL 2"],
+      "tags": ["モーショングラフィックス", "ループ"],
+      "preview": "works/001-one-circle/preview/poster.jpg",
+      "path": "works/001-one-circle/",
+      "status": "published"
+    },
+    {
+      "id": "002",
+      "slug": "cedar-pollen",
+      "title": "スギ花粉の飛散",
+      "subtitle": "枝先から零れた花粉が、山を越えて光の輪を作るまで",
+      "date": "2026-12-27",
+      "durationSec": 40,
+      "fps": 30,
+      "tech": ["Three.js", "GLSL"],
+      "tags": ["3D", "自然"],
+      "preview": "works/002-cedar-pollen/preview/poster.jpg",
+      "path": "works/002-cedar-pollen/",
+      "status": "published"
+    }
+  ]
+}
