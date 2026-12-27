@@ -52,11 +52,32 @@ function start(all) {
   show();
 }
 
+// 報告は Markdown なので、Pages ではなく整形して表示される GitHub 側へ送る
+function benchmark(b) {
+  const month = (date) => date.slice(0, 7).replace("-", ".");
+  return el("li", {}, el("a", { href: `https://github.com/tkoichi-259/prototype/blob/main/benchmarks/${b.path}` },
+    el("h3", {}, b.title),
+    // モデル名がハイフンの後で折り返されないように、見えない結合文字を挟む
+    el("p", { className: "subtitle" }, b.conclusion.replaceAll("-", "-\u2060")),
+    el("p", { className: "meta" }, `比較 ${b.comparisonCount} 件　${month(b.period.from)} – ${month(b.period.to)}`)));
+}
+
+async function load(file) {
+  const response = await fetch(file);
+  if (!response.ok) throw new Error(`${file}: ${response.status}`);
+  return response.json();
+}
+
 try {
-  const response = await fetch("works.json");
-  if (!response.ok) throw new Error(`works.json: ${response.status}`);
-  start((await response.json()).works);
+  start((await load("works.json")).works);
 } catch (error) {
   console.error(error);
   $(".message").textContent = "作品の一覧を読み込めませんでした。手元で開くときは、README の手順でローカルサーバーを起動してください。";
+}
+
+// 読めなくても、HTML に書いてある GitHub への案内は残る
+try {
+  $(".bench ul").append(...(await load("benchmarks/benchmarks.json")).benchmarks.map(benchmark));
+} catch (error) {
+  console.error(error);
 }

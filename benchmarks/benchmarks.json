@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-27",
+  "benchmarks": [
+    {
+      "id": "llm-local-32gb-mac",
+      "title": "32 GB の Mac で動かすローカル LLM の比較",
+      "summary": "日本語メッセージからの ToDo 抽出・完了判定に使うモデルを、Mac mini 32 GB と LM Studio で比べた記録。",
+      "conclusion": "重い処理は Qwen3.8-27B、軽い処理は Qwen3.5-4B を継続。1 段目の仕分けには kev-4b が有望。",
+      "status": "active",
+      "period": { "from": "2026-11-27", "to": "2026-12-27" },
+      "tags": ["llm", "local-llm", "japanese", "structured-output", "apple-silicon", "lm-studio"],
+      "path": "llm-local-32gb-mac/README.md",
+      "methodology": "llm-local-32gb-mac/methodology.md",
+      "data": "llm-local-32gb-mac/data/results.json",
+      "comparisonCount": 10,
+      "reports": [
+        {
+          "date": "2026-11-27",
+          "title": "Inkling-2-Mini-JP と Qwen3.8-27B",
+          "path": "llm-local-32gb-mac/reports/2026-11-27-inkling2-vs-qwen38.md",
+          "comparisonIds": ["inkling2"]
+        },
+        {
+          "date": "2026-12-01",
+          "title": "Qwen3.5-9B",
+          "path": "llm-local-32gb-mac/reports/2026-12-01-qwen35-9b.md",
+          "comparisonIds": ["qwen35-9b"]
+        },
+        {
+          "date": "2026-12-05",
+          "title": "Qwen4-35B-A3B",
+          "path": "llm-local-32gb-mac/reports/2026-12-05-qwen4-35b-a3b.md",
+          "comparisonIds": ["qwen4-35b-a3b"]
+        },
+        {
+          "date": "2026-12-06",
+          "title": "候補調査・4 候補比較・3 回比較・夜間並走（DaisyRose-27B ほか）",
+          "path": "llm-local-32gb-mac/reports/2026-12-06-candidates-and-daisyrose.md",
+          "comparisonIds": ["candidate-survey", "four-candidates", "three-run-comparison", "nightly-parallel"]
+        },
+        {
+          "date": "2026-12-08",
+          "title": "SSD オフロード（Strata）とカーネルパニック",
+          "path": "llm-local-32gb-mac/reports/2026-12-08-strata-ssd-offload.md",
+          "comparisonIds": ["strata-ssd-offload"]
+        },
+        {
+          "date": "2026-12-17",
+          "title": "決定型モデル（kev-4b ほか）",
+          "path": "llm-local-32gb-mac/reports/2026-12-17-decision-models-kev4b.md",
+          "comparisonIds": ["decision-models"]
+        },
+        {
+          "date": "2026-12-26",
+          "title": "3 モデルの順番評価（llm-jp / muse-glimmer / edama-petit）",
+          "path": "llm-local-32gb-mac/reports/2026-12-26-three-models-eval.md",
+          "comparisonIds": ["three-models"]
+        }
+      ]
+    }
+  ]
+}

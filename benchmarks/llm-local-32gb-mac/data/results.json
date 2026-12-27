@@ -1,0 +1,423 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-27",
+  "conditions": {
+    "machine": "Apple Silicon Mac mini 32 GB",
+    "runtime": "LM Studio（llama.cpp 2.83.0〜2.89.0）。例外は各測定の runtime を参照",
+    "workload": "日本語メッセージからの ToDo 抽出・完了判定（JSON Schema strict・思考オフ重視）",
+    "contextLength": 16384,
+    "parallel": 4,
+    "temperature": 0,
+    "caveat": "特定条件での実測。形式エラーと思考オフの可否は、ランタイム・モデルの更新（研究プレビューを含む）で変わりうる"
+  },
+  "definitions": {
+    "extraction": "合成確認セットの抽出 58 例。拾うべき例は 37",
+    "completion": "合成確認セットの完了判定 31 例",
+    "evaluated": "実際に回した例数。total より小さければ途中で打ち切り",
+    "missed": "出すべき例を出さなかった数",
+    "falseKept": "出してはいけない例を出した数",
+    "invalid": "出力の不正の数。missed・falseKept にも重ねて数える",
+    "runs": "実行回数。2 以上なら値は平均",
+    "tokensPerSecond": "[最小, 最大]。thinkingOff が false のモデルは思考込み",
+    "thinkingOff": "思考をオフにできるか。null は記録なし",
+    "decision": {
+      "baseline": "現行として継続",
+      "recommended": "導入価値が高いと判断（導入の完了は意味しない）",
+      "trial-only": "並走まで進めたが切り替えていない",
+      "rejected": "測ったうえで見送り",
+      "not-runnable": "読み込めない、または目的の API で使えない",
+      "aborted": "評価の途中で中止",
+      "reference": "参考として測っただけ",
+      "skipped": "試す前に見送り",
+      "conditional": "条件を満たせば試す余地がある（未試験）",
+      "not-evaluated": "未評価。見送りの提案まで出ているが、採否は確定していない"
+    }
+  },
+  "comparisons": [
+    { "id": "inkling2", "date": "2026-11-27", "title": "Inkling-2-Mini-JP と Qwen3.8-27B", "outcome": "候補を読み込めず、比較できなかった", "report": "../reports/2026-11-27-inkling2-vs-qwen38.md" },
+    { "id": "qwen35-9b", "date": "2026-12-01", "title": "Qwen3.5-9B", "outcome": "見送り", "report": "../reports/2026-12-01-qwen35-9b.md" },
+    { "id": "qwen4-35b-a3b", "date": "2026-12-05", "title": "Qwen4-35B-A3B（4bit・2bit）", "outcome": "見送り", "report": "../reports/2026-12-05-qwen4-35b-a3b.md" },
+    { "id": "candidate-survey", "date": "2026-12-06", "title": "3 系統の AI による候補調査", "outcome": "4 候補を選定", "report": "../reports/2026-12-06-candidates-and-daisyrose.md" },
+    { "id": "four-candidates", "date": "2026-12-06", "title": "4 候補の比較", "outcome": "2 候補を次へ、2 候補は見送り", "report": "../reports/2026-12-06-candidates-and-daisyrose.md" },
+    { "id": "three-run-comparison", "date": "2026-12-06", "title": "上位 2 候補と現行の 3 回比較", "outcome": "DaisyRose-27B を並走へ", "report": "../reports/2026-12-06-candidates-and-daisyrose.md" },
+    { "id": "nightly-parallel", "date": "2026-12-06", "endDate": "2026-12-13", "title": "夜間並走 8 日分", "outcome": "DaisyRose-27B の優位は確かめられなかった", "report": "../reports/2026-12-06-candidates-and-daisyrose.md" },
+    { "id": "strata-ssd-offload", "date": "2026-12-08", "title": "SSD オフロードで Qwen4-35B-A3B 4bit", "outcome": "カーネルパニックで中止", "report": "../reports/2026-12-08-strata-ssd-offload.md" },
+    { "id": "decision-models", "date": "2026-12-17", "title": "決定型モデル", "outcome": "kev-4b が有望", "report": "../reports/2026-12-17-decision-models-kev4b.md" },
+    { "id": "three-models", "date": "2026-12-26", "endDate": "2026-12-27", "title": "llm-jp・muse-glimmer・edama-petit", "outcome": "3 モデルとも見送り", "report": "../reports/2026-12-26-three-models-eval.md" }
+  ],
+  "models": [
+    {
+      "id": "qwen3.8-27b",
+      "name": "Qwen3.8-27B",
+      "quantization": "Q4_K_M",
+      "sizeGb": 17.74,
+      "decision": "baseline",
+      "thinkingOff": true,
+      "note": "重い処理の現行モデル。ファイルは 16.81 GB、LM Studio の表示は 17.74 GB",
+      "measurements": [
+        {
+          "comparisonId": "qwen35-9b", "date": "2026-12-01", "runtime": "llama.cpp 2.83.0", "runs": 1,
+          "loadSeconds": 16.0, "tokensPerSecond": [13, 17],
+          "extraction": { "total": 58, "evaluated": 58, "missed": 8, "falseKept": 2, "invalid": 1 },
+          "completion": { "total": 31, "evaluated": 31, "missed": 3, "falseKept": 3, "invalid": 2 },
+          "durationSeconds": 2366, "minFreeMemoryPercent": 10,
+          "note": "評価中にモデルが外から下ろされた影響を、抽出・判定で 1 回ずつ含む"
+        },
+        {
+          "comparisonId": "three-run-comparison", "date": "2026-12-06", "runtime": "llama.cpp 2.86.0", "runs": 3,
+          "extraction": { "total": 58, "evaluated": 58, "missed": 7.7, "falseKept": 2.3, "invalid": 1.3 },
+          "extractionStdDev": { "missed": 2.1, "falseKept": 1.2, "invalid": 1.5 },
+          "completion": { "total": 31, "evaluated": 31, "missed": 1.7, "falseKept": 1.0, "invalid": 0 },
+          "completionStdDev": { "missed": 0.6, "falseKept": 1.0, "invalid": 0 },
+          "reportedCaseMismatches": { "total": 18, "mean": 3.7, "stdDev": 0.6 },
+          "durationSeconds": 1071, "durationExcludingWaitSeconds": 851
+        },
+        {
+          "comparisonId": "three-models", "date": "2026-12-27", "runtime": "llama.cpp 2.89.0", "runs": 1,
+          "loadSeconds": 8.9, "tokensPerSecond": [11.7, 12.8], "firstTokenSeconds": [0.75, 0.95],
+          "minFreeMemoryPercent": 10, "maxSwapGb": 19.9,
+          "note": "版の違いを見るため先頭 9 例だけを測り直し。誤り 1（誤って残した 1）、不正 0"
+        }
+      ]
+    },
+    {
+      "id": "qwen3.5-4b",
+      "name": "Qwen3.5-4B",
+      "quantization": null,
+      "sizeGb": 3.38,
+      "decision": "baseline",
+      "thinkingOff": true,
+      "note": "軽い処理（前段のふるい）の現行モデル。抽出・完了判定の比較の対象外",
+      "measurements": [
+        {
+          "comparisonId": "qwen35-9b", "date": "2026-12-01", "runtime": "llama.cpp 2.83.0", "runs": 1,
+          "loadSeconds": [1.0, 1.6], "tokensPerSecond": [31, 42]
+        },
+        {
+          "comparisonId": "decision-models", "date": "2026-12-17", "runtime": "LM Studio 0.4.31+1", "runs": 1,
+          "endpoint": "/v1/chat/completions", "residentMemoryMb": 1877, "peakMemoryMb": 1909,
+          "decisionSet": [
+            { "maxTokens": 64, "meanMs": 1508, "todoCorrect": 0, "total": 12, "note": "思考で上限を使い、空の出力" },
+            { "maxTokens": 512, "meanMs": 11062, "todoCorrect": 1, "total": 12 }
+          ],
+          "note": "思考をオフにできない条件での参考値。常用の設定での性能ではない"
+        }
+      ]
+    },
+    {
+      "id": "inkling-2-mini-jp",
+      "name": "Inkling-2-Mini-JP",
+      "quantization": "UD-Q4_K_XL",
+      "sizeGb": 17.63,
+      "decision": "not-runnable",
+      "thinkingOff": null,
+      "measurements": [
+        { "comparisonId": "inkling2", "date": "2026-11-27", "runtime": "llama.cpp 2.83.0", "runs": 0, "note": "inkling2 の構造を読めず、読み込みが 6% で失敗" }
+      ]
+    },
+    {
+      "id": "qwen3.5-9b-xylolabs",
+      "name": "Qwen3.5-9B（Xylolabs 版）",
+      "quantization": "Q4_K_M",
+      "sizeGb": 5.78,
+      "decision": "rejected",
+      "thinkingOff": true,
+      "measurements": [
+        {
+          "comparisonId": "qwen35-9b", "date": "2026-12-01", "runtime": "llama.cpp 2.83.0", "runs": 1,
+          "loadSeconds": 2.56, "tokensPerSecond": [27, 40],
+          "extraction": { "total": 58, "evaluated": 58, "missed": 32, "falseKept": 1, "invalid": 39 },
+          "completion": { "total": 31, "evaluated": 31, "missed": 4, "falseKept": 8, "invalid": 2 },
+          "durationSeconds": 354, "minFreeMemoryPercent": 42,
+          "note": "抽出の不正 39 のうち 38 が peg-native の形式エラー"
+        }
+      ]
+    },
+    {
+      "id": "qwen3.5-9b-qwen",
+      "name": "Qwen3.5-9B（qwen 版）",
+      "quantization": null,
+      "sizeGb": 6.55,
+      "decision": "reference",
+      "thinkingOff": null,
+      "measurements": [
+        {
+          "comparisonId": "qwen35-9b", "date": "2026-12-01", "runtime": "llama.cpp 2.83.0", "runs": 1,
+          "extraction": { "total": 58, "evaluated": 58, "missed": 30, "falseKept": 2, "invalid": 41 },
+          "minFreeMemoryPercent": 44,
+          "note": "形式エラーが配布元によらないことの確認。不正 41 のうち 40 が peg-native。判定は回していない"
+        }
+      ]
+    },
+    {
+      "id": "qwen4-35b-a3b-q4",
+      "name": "Qwen4-35B-A3B（4bit）",
+      "quantization": "UD-Q4_K_M",
+      "sizeGb": 35.18,
+      "decision": "not-runnable",
+      "thinkingOff": null,
+      "measurements": [
+        { "comparisonId": "qwen4-35b-a3b", "date": "2026-12-05", "runtime": "llama.cpp 2.86.0", "runs": 0, "requiredMemoryGb": 34.84, "note": "LM Studio の安全装置が読み込みを拒否" }
+      ]
+    },
+    {
+      "id": "qwen4-35b-a3b-iq2",
+      "name": "Qwen4-35B-A3B（2bit）",
+      "quantization": "UD-IQ2_XXS",
+      "sizeGb": 23.4,
+      "decision": "rejected",
+      "thinkingOff": true,
+      "measurements": [
+        {
+          "comparisonId": "qwen4-35b-a3b", "date": "2026-12-05", "runtime": "llama.cpp 2.86.0", "runs": 1,
+          "loadSeconds": [1.3, 1.6], "tokensPerSecond": [36.5, 39.8], "firstTokenSeconds": [0.28, 0.64],
+          "extraction": { "total": 58, "evaluated": 58, "missed": 23, "falseKept": 2, "invalid": 14 },
+          "completion": { "total": 31, "evaluated": 31, "missed": 4, "falseKept": 6, "invalid": 0 },
+          "durationSeconds": 793, "minFreeMemoryPercent": 32, "maxSwapGb": 8.17,
+          "note": "peg-native の形式エラーが要求 37 回で発生"
+        }
+      ]
+    },
+    {
+      "id": "qwen4-35b-a3b-strata",
+      "name": "Qwen4-35B-A3B（4bit・Strata で SSD オフロード）",
+      "quantization": "UD-Q4_K_XL",
+      "sizeGb": 36.24,
+      "decision": "aborted",
+      "thinkingOff": true,
+      "note": "本体 24.72 GB と付属の表 11.52 GB の合計",
+      "measurements": [
+        {
+          "comparisonId": "strata-ssd-offload", "date": "2026-12-08", "runtime": "Strata 0.2.28", "runs": 0,
+          "contextLength": 32768, "parallel": 1, "tokensPerSecond": [15.6, 17.8],
+          "minFreeMemoryPercent": 3, "maxSwapGb": 21,
+          "note": "起動は 4 回目で成功。確認セットの開始から約 25 分でカーネルパニック。品質の値は取れず"
+        }
+      ]
+    },
+    {
+      "id": "daisyrose-27b",
+      "name": "DaisyRose-27B",
+      "quantization": "Q4_K_M",
+      "sizeGb": 16.62,
+      "decision": "trial-only",
+      "thinkingOff": true,
+      "measurements": [
+        {
+          "comparisonId": "four-candidates", "date": "2026-12-06", "runtime": "llama.cpp 2.86.0", "runs": 1,
+          "loadSeconds": 5.1, "tokensPerSecond": [14.0, 14.8],
+          "extraction": { "total": 58, "evaluated": 58, "missed": 8, "falseKept": 0, "invalid": 0 },
+          "completion": { "total": 31, "evaluated": 31, "missed": 0, "falseKept": 3, "invalid": 0 },
+          "reportedCaseMismatches": { "total": 18, "mean": 2 },
+          "durationSeconds": 990, "maxSwapGb": 15.2
+        },
+        {
+          "comparisonId": "three-run-comparison", "date": "2026-12-06", "runtime": "llama.cpp 2.86.0", "runs": 3,
+          "extraction": { "total": 58, "evaluated": 58, "missed": 6.7, "falseKept": 1.3, "invalid": 0 },
+          "extractionStdDev": { "missed": 0.6, "falseKept": 0.6, "invalid": 0 },
+          "completion": { "total": 31, "evaluated": 31, "missed": 1.0, "falseKept": 2.7, "invalid": 0 },
+          "completionStdDev": { "missed": 0, "falseKept": 1.2, "invalid": 0 },
+          "reportedCaseMismatches": { "total": 18, "mean": 3.7, "stdDev": 0.6 },
+          "durationSeconds": 1259, "durationExcludingWaitSeconds": 799
+        }
+      ]
+    },
+    {
+      "id": "qwen3.8-27b-unsloth",
+      "name": "Qwen3.8-27B（unsloth 版）",
+      "quantization": "UD-Q4_K_M",
+      "sizeGb": 16.56,
+      "decision": "rejected",
+      "thinkingOff": true,
+      "measurements": [
+        {
+          "comparisonId": "four-candidates", "date": "2026-12-06", "runtime": "llama.cpp 2.86.0", "runs": 1,
+          "loadSeconds": 4.6, "tokensPerSecond": [11.7, 15.3],
+          "extraction": { "total": 58, "evaluated": 58, "missed": 6, "falseKept": 2, "invalid": 0 },
+          "completion": { "total": 31, "evaluated": 31, "missed": 1, "falseKept": 2, "invalid": 0 },
+          "reportedCaseMismatches": { "total": 18, "mean": 5 },
+          "durationSeconds": 1019, "maxSwapGb": 15.6
+        },
+        {
+          "comparisonId": "three-run-comparison", "date": "2026-12-06", "runtime": "llama.cpp 2.86.0", "runs": 3,
+          "extraction": { "total": 58, "evaluated": 58, "missed": 7.3, "falseKept": 2.3, "invalid": 0 },
+          "extractionStdDev": { "missed": 0.6, "falseKept": 0.6, "invalid": 0 },
+          "completion": { "total": 31, "evaluated": 31, "missed": 0.7, "falseKept": 3.3, "invalid": 0 },
+          "completionStdDev": { "missed": 0.6, "falseKept": 1.2, "invalid": 0 },
+          "reportedCaseMismatches": { "total": 18, "mean": 5.7, "stdDev": 0.6 },
+          "durationSeconds": 1021, "durationExcludingWaitSeconds": 761
+        }
+      ]
+    },
+    {
+      "id": "gemma-4-26b-a4b",
+      "name": "Gemma 4 26B-A4B",
+      "quantization": "Q4_K_M",
+      "sizeGb": 16.8,
+      "decision": "rejected",
+      "thinkingOff": true,
+      "measurements": [
+        {
+          "comparisonId": "four-candidates", "date": "2026-12-06", "runtime": "llama.cpp 2.86.0", "runs": 1,
+          "loadSeconds": 4.4, "tokensPerSecond": [49.3, 50.2],
+          "extraction": { "total": 58, "evaluated": 58, "missed": 13, "falseKept": 8, "invalid": 12 },
+          "completion": { "total": 31, "evaluated": 31, "missed": 6, "falseKept": 6, "invalid": 0 },
+          "reportedCaseMismatches": { "total": 18, "mean": 10 },
+          "durationSeconds": 342, "maxSwapGb": 11.2,
+          "note": "不正 12 は、JSON としては返るが求めた形に合わなかったもの"
+        }
+      ]
+    },
+    {
+      "id": "gpt-oss-swallow-20b-sft",
+      "name": "GPT-OSS-Swallow-20B SFT v0.1",
+      "quantization": "MXFP4_MOE",
+      "sizeGb": 12.11,
+      "decision": "rejected",
+      "thinkingOff": false,
+      "measurements": [
+        {
+          "comparisonId": "four-candidates", "date": "2026-12-06", "runtime": "llama.cpp 2.86.0", "runs": 1,
+          "loadSeconds": 3.6, "tokensPerSecond": [52.3, 52.4],
+          "extraction": { "total": 58, "evaluated": 58, "missed": 15, "falseKept": 2, "invalid": 0 },
+          "completion": { "total": 31, "evaluated": 31, "missed": 3, "falseKept": 5, "invalid": 6 },
+          "reportedCaseMismatches": { "total": 18, "mean": 6 },
+          "durationSeconds": 2198, "maxSwapGb": 8.6,
+          "note": "112 回の呼び出しで、長さ切れ 21・空の出力 13"
+        }
+      ]
+    },
+    {
+      "id": "kev-4b",
+      "name": "kev-4b",
+      "quantization": "Q4_K_M",
+      "sizeGb": 3.03,
+      "decision": "recommended",
+      "thinkingOff": null,
+      "note": "文章を生成しない決定型モデル。1 段目の仕分け・フィルタ向け",
+      "measurements": [
+        {
+          "comparisonId": "decision-models", "date": "2026-12-17", "runtime": "LM Studio 0.4.31+1 / llama.cpp 2.86.1", "runs": 1,
+          "endpoint": "/v1/systemone", "loadSeconds": 1.55, "residentMemoryMb": 442, "peakMemoryMb": 466, "outputTokens": 0,
+          "decisionSet": [
+            { "instructionLanguage": "ja", "meanMs": 293.3, "medianMs": 292.5, "todoCorrect": 11, "total": 12, "todoPositiveCorrect": 4, "todoPositiveTotal": 4, "todoNegativeCorrect": 7, "todoNegativeTotal": 8, "fiveWayActionableCorrect": 12 },
+            { "instructionLanguage": "en", "meanMs": 276.8, "todoCorrect": 10, "total": 12 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nemotron-3.5-decision-8b-gguf",
+      "name": "NVIDIA-Nemotron-3.5-Decision-8B（GGUF）",
+      "quantization": "Q4_K_M",
+      "sizeGb": 5.2,
+      "decision": "not-runnable",
+      "thinkingOff": null,
+      "measurements": [
+        { "comparisonId": "decision-models", "date": "2026-12-17", "runtime": "llama.cpp 2.86.1", "runs": 0, "note": "nvidia-nemotron-decision 型に未対応で、読み込みが 34% で終了" }
+      ]
+    },
+    {
+      "id": "nemotron-3.5-decision-8b-mlx",
+      "name": "NVIDIA-Nemotron-3.5-Decision-8B（MLX）",
+      "quantization": "MLX 4bit",
+      "sizeGb": 4.79,
+      "decision": "not-runnable",
+      "thinkingOff": null,
+      "measurements": [
+        { "comparisonId": "decision-models", "date": "2026-12-17", "runtime": "mlx-llm 1.16.0", "runs": 0, "loadSeconds": 9.79, "note": "読み込みは可（4.46 GiB）。通常の LLM 扱いになり、/v1/systemone と /v1/decisions から使えない" }
+      ]
+    },
+    {
+      "id": "llm-jp-4.2-8b-thinking",
+      "name": "llm-jp-4.2-8b-thinking",
+      "quantization": "Q4_K_M",
+      "sizeGb": 5.5,
+      "decision": "rejected",
+      "thinkingOff": false,
+      "measurements": [
+        {
+          "comparisonId": "three-models", "date": "2026-12-27", "runtime": "llama.cpp 2.89.0", "runs": 1,
+          "loadSeconds": 10.8, "tokensPerSecond": [23.5, 25.3], "firstTokenSeconds": [0.18, 0.37], "firstContentSeconds": [6.5, 11.4],
+          "extraction": { "total": 58, "evaluated": 28, "missed": 5, "falseKept": 2, "invalid": 0 },
+          "completion": { "total": 31, "evaluated": 17, "missed": 1, "falseKept": 0, "invalid": 4 },
+          "minFreeMemoryPercent": 23, "maxSwapGb": 13.3,
+          "note": "約 42 分で打ち切り。抽出 1 回の平均は 50.6 秒"
+        }
+      ]
+    },
+    {
+      "id": "muse-glimmer-1.5-30b",
+      "name": "muse-glimmer-1.5-30b",
+      "quantization": "INT4-Q4_K",
+      "sizeGb": 17.35,
+      "decision": "rejected",
+      "thinkingOff": false,
+      "measurements": [
+        {
+          "comparisonId": "three-models", "date": "2026-12-27", "runtime": "llama.cpp 2.89.0", "runs": 1,
+          "loadSeconds": 13.7, "tokensPerSecond": [4.7, 5.1], "firstTokenSeconds": [1.5, 1.6], "firstContentSeconds": [108, 139],
+          "extraction": { "total": 58, "evaluated": 4, "missed": 2, "falseKept": 0, "invalid": 2 },
+          "completion": { "total": 31, "evaluated": 3, "missed": null, "falseKept": null, "invalid": 3 },
+          "minFreeMemoryPercent": 7, "maxSwapGb": 22.2,
+          "note": "約 32 分で打ち切り。呼び出し 14 回中 10 回が時間切れ。計測中に別の作業の CPU 負荷あり"
+        }
+      ]
+    },
+    {
+      "id": "edama-petit-0.1-31b-a3b",
+      "name": "edama-petit-0.1-31b-a3b",
+      "quantization": "Q4_0",
+      "sizeGb": 17.77,
+      "decision": "rejected",
+      "thinkingOff": true,
+      "note": "研究プレビュー版",
+      "measurements": [
+        {
+          "comparisonId": "three-models", "date": "2026-12-27", "runtime": "llama.cpp 2.89.0", "runs": 1,
+          "loadSeconds": 7.7, "tokensPerSecond": [51.0, 54.1], "firstTokenSeconds": [0.04, 0.23],
+          "extraction": { "total": 58, "evaluated": 58, "missed": 34, "falseKept": 1, "invalid": 47 },
+          "completion": { "total": 31, "evaluated": 31, "missed": 2, "falseKept": 10, "invalid": 1 },
+          "reportedCaseMismatches": { "total": 18, "mean": 17 },
+          "durationSeconds": 720, "minFreeMemoryPercent": 12, "maxSwapGb": 18.8,
+          "note": "peg-native の形式エラーが 149 回中 85 回。所要は約 12 分"
+        }
+      ]
+    }
+  ],
+  "nightlyParallel": {
+    "comparisonId": "nightly-parallel",
+    "candidate": "daisyrose-27b",
+    "baseline": "qwen3.8-27b",
+    "note": "元の記録にモデル名は無く、並走の計画に基づく対応付け。合計は両方とも完走した日だけ",
+    "days": 8,
+    "records": 10,
+    "completedDates": ["2026-12-07", "2026-12-08", "2026-12-10", "2026-12-11", "2026-12-12"],
+    "excluded": [
+      { "date": "2026-12-06", "reason": "夜間の時間外で未実行" },
+      { "date": "2026-12-09", "reason": "現行側で処理の失敗 2 件。ほかに時間外の未実行が 2 記録" },
+      { "date": "2026-12-13", "reason": "候補側で処理の失敗 4 件、現行側は時間切れ" }
+    ],
+    "totals": {
+      "candidate": { "reviewKept": 22, "reviewKeptTotal": 28, "reviewFalseKept": 17, "recovered": 12, "recoveredTotal": 24, "recoveryNotExcluded": 6, "recoveryNotExcludedTotal": 32, "seconds": 3018, "maxSwapMib": 20637, "minFreeMemoryPercent": 12 },
+      "baseline": { "reviewKept": 23, "reviewKeptTotal": 28, "reviewFalseKept": 13, "recovered": 8, "recoveredTotal": 24, "recoveryNotExcluded": 4, "recoveryNotExcludedTotal": 32, "seconds": 3150, "maxSwapMib": 22663, "minFreeMemoryPercent": 10 }
+    }
+  },
+  "untestedCandidates": [
+    { "name": "Gemma 4 31B", "date": "2026-12-06", "decision": "skipped", "reason": "現行 27B より速くない" },
+    { "name": "Qwen3.6-35B-A3B", "date": "2026-12-06", "decision": "skipped", "reason": "総合の指標が現行 27B よりかなり低い" },
+    { "name": "Qwen3-Swallow-30B-A3B", "date": "2026-12-06", "decision": "skipped", "reason": "世代が古い" },
+    { "name": "Hy4-flash", "date": "2026-12-06", "decision": "skipped", "reason": "大きすぎて載らない" },
+    { "name": "Kolibri 1.1", "date": "2026-12-06", "decision": "skipped", "reason": "大きすぎて載らない" },
+    { "name": "Flint 1.1", "date": "2026-12-06", "decision": "skipped", "reason": "大きすぎて載らない" },
+    { "name": "MiniCPM5", "date": "2026-12-06", "decision": "skipped", "reason": "小型で、日本語対応の記載が無い" },
+    { "name": "Bonsai（2bit）", "date": "2026-12-06", "decision": "skipped", "reason": "小型で、日本語対応の記載が無い" },
+    { "name": "Qwen4-35B-A3B-EXL3-16GB", "date": "2026-12-06", "decision": "skipped", "reason": "EXL3 形式は Mac・LM Studio で動かず、付属の表を含めると 32 GB を超える" },
+    { "name": "MiniMax M4", "date": "2026-12-05", "decision": "skipped", "reason": "2.74 兆パラメータでローカルでは動かず、重みも未公開" },
+    { "name": "Qwen4-35B-A3B-ja-clean", "date": "2026-12-16", "decision": "not-evaluated", "reason": "未評価（見送り提案）。約 10.7 GiB の表を SSD から読む前提" },
+    { "name": "Qwen4-28B-A3B-ja-clean", "date": "2026-12-16", "decision": "conditional", "reason": "安全装置の中で読めるなら試す余地がある（未確認）" },
+    { "name": "Nemotron-Labs-Cascade-3-30B-A3B", "date": "2026-12-26", "decision": "skipped", "reason": "英語のコーディングに特化" },
+    { "name": "Nemotron-Labs-Dory2.0-4B", "date": "2026-12-26", "decision": "skipped", "reason": "英語だけ。llama.cpp が型に未対応" },
+    { "name": "gemini-4-neon-seed2", "date": "2026-12-26", "decision": "skipped", "reason": "事前学習だけのベースモデル" }
+  ]
+}

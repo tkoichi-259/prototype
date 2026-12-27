@@ -76,6 +76,25 @@ untracked_works() {
   node -e 'for (const w of JSON.parse(require("fs").readFileSync("works.json", "utf8")).works) console.log(`${w.path}index.html\n${w.preview}`)' 2>&1 |
     while IFS= read -r f; do git ls-files --error-unmatch -- "$f" >/dev/null 2>&1 || echo "$f"; done
 }
+# 台帳に載せた報告やデータの入れ忘れは、公開した後のリンク切れになる
+benchmarks() {
+  node -e '
+    const { readFileSync } = require("fs"), { posix } = require("path");
+    const tracked = require("child_process").execFileSync("git", ["ls-files", "-z", "benchmarks"], { encoding: "utf8" }).split("\0").filter(Boolean);
+    const need = (from, path) => {
+      const target = posix.normalize(posix.join(posix.dirname(from), path));
+      if (!tracked.includes(target)) console.log(`${from}: ${path} が git に無い`);
+    };
+    for (const file of tracked) {
+      const text = readFileSync(file, "utf8");
+      if (file.endsWith(".json")) try { JSON.parse(text); } catch (e) { console.log(`${file}: ${e.message}`); }
+      if (file.endsWith(".md")) for (const [, path] of text.matchAll(/\]\((?![a-z]+:|#)([^)#\s]+)/g)) need(file, path);
+    }
+    const ledger = "benchmarks/benchmarks.json";
+    for (const b of JSON.parse(readFileSync(ledger, "utf8")).benchmarks)
+      for (const path of [b.path, b.methodology, b.data, ...b.reports.map((r) => r.path)]) need(ledger, path);
+  ' 2>&1 || echo "benchmarks/ の検査が最後まで動かなかった"
+}
 local_email() {
   local value
   value=$(git config --local user.email)
@@ -95,7 +114,8 @@ expect_empty "動画・音声のファイルが無い" < <(names | grep -iE '\.(
 expect_empty "5 MB を超えるファイルが無い" < <(large_or_missing)
 expect_empty "works.json と README.md が一致し、作品と画像が実在する" < <(catalog)
 expect_empty "作品のページと画像が git に入っている" < <(untracked_works)
-if [[ -n ${CI-} ]]; then echo "--   このリポジトリの user.email は CI では調べない"; else
+expect_empty "benchmarks/ の JSON が正しく、リンク先が git に入っている" < <(benchmarks)
+if [[ -n ${CI-} ]]; then echo "--  このリポジトリの user.email は CI では調べない"; else
   expect_empty "このリポジトリの user.email が公開用" < <(local_email)
 fi
 expect_empty "全コミットのメールが公開用" < <(commit_emails)

@@ -64,11 +64,25 @@ a { color: inherit; }
 .subtitle { text-wrap: pretty; word-break: auto-phrase; }
 .meta { margin-top: 4px; color: var(--ink-soft); font-size: 13px; }
 
+.bench {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px clamp(24px, 4vw, 56px);
+  margin-top: clamp(56px, 8vw, 112px);
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.bench h2 { font-size: 20px; font-weight: 600; line-height: 1.5; }
+.bench ul { display: grid; gap: 32px; padding: 0; list-style: none; }
+.bench li a { display: block; text-decoration: none; }
+.bench h3 { font-size: 17px; font-weight: 600; line-height: 1.6; text-wrap: balance; word-break: auto-phrase; }
+.bench li a:hover h3 { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+
 .foot { padding: clamp(56px, 8vw, 112px) 0 36px; font-size: 13px; }
 .foot a { display: inline-block; padding: 8px 0; }
 
 @media (max-width: 720px) {
-  .head, .works { grid-template-columns: 1fr; }
+  .head, .works, .bench { grid-template-columns: 1fr; }
   .head { row-gap: 14px; }
 }
 

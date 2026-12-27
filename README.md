@@ -16,6 +16,12 @@
 
 この表は [works.json](works.json) から自動で作っている。手で書き換えない。
 
+## Benchmarks
+
+作品とは別に、手元で測った比較の記録を [benchmarks/](benchmarks/README.md) に置いている。見送った候補や途中で打ち切ったものも、理由と一緒に残す。
+
+- **[32 GB の Mac で動かすローカル LLM](benchmarks/llm-local-32gb-mac/README.md)**（10 件、2026-11-27〜2026-12-27）: 日本語のメッセージから ToDo を拾う用途で、モデルの精度・速さ・メモリを比べた
+
 ## 手元で見る
 
 ビルドは要らない。リポジトリの直下でサーバーを立てて <http://localhost:8000/> を開く（ファイルを直接開くとモジュールを読み込めない）。
@@ -70,6 +76,7 @@ HyperFrames・FFmpeg・Python の場所は環境変数で指定できる。
 | `shared/audio/` | 音を合成する Python の部品 |
 | `shared/styles/` | ギャラリーと作品ページの CSS |
 | `shared/lib/three/` | Three.js 0.187.0 |
+| `benchmarks/` | 比較の記録。`benchmarks.json` がテーマの台帳で、ギャラリーの Benchmarks もここから作る |
 | `templates/` | 新しい作品の雛形 |
 | `scripts/` | 作品の追加、一覧の更新、書き出し、動画の検査、公開前の検査 |
 
