@@ -27,6 +27,21 @@
       "preview": "works/002-cedar-pollen/preview/poster.jpg",
       "path": "works/002-cedar-pollen/",
       "status": "published"
+    },
+    {
+      "id": "003",
+      "slug": "tokyo-station-drone",
+      "title": "東京駅、夜を翔ける",
+      "subtitle": "冬の乾いた夜の丸の内を、カットなしで翔け抜ける 26 秒の夜間飛行",
+      "date": "2026-12-28",
+      "durationSec": 26,
+      "fps": 60,
+      "tech": ["Three.js", "GLSL"],
+      "tags": ["3D", "都市", "夜景"],
+      "credit": "国土交通省 Project PLATEAU の 3D 都市モデル（東京都千代田区・中央区、CC BY 4.0）を加工して利用",
+      "preview": "works/003-tokyo-station-drone/preview/poster.jpg",
+      "path": "works/003-tokyo-station-drone/",
+      "status": "published"
     }
   ]
 }

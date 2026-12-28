@@ -10,6 +10,7 @@
 <!-- WORKS:START -->
 |  | 作品 | 長さ | 技術 | 日付 | 状態 |
 | --- | --- | --- | --- | --- | --- |
+| <a href="works/003-tokyo-station-drone/"><img src="works/003-tokyo-station-drone/preview/poster.jpg" width="240" alt=""></a> | **[東京駅、夜を翔ける](works/003-tokyo-station-drone/)**<br>冬の乾いた夜の丸の内を、カットなしで翔け抜ける 26 秒の夜間飛行 | 26 秒 | Three.js / GLSL | 2026-12-28 | 公開 |
 | <a href="works/002-cedar-pollen/"><img src="works/002-cedar-pollen/preview/poster.jpg" width="240" alt=""></a> | **[スギ花粉の飛散](works/002-cedar-pollen/)**<br>枝先から零れた花粉が、山を越えて光の輪を作るまで | 40 秒 | Three.js / GLSL | 2026-12-27 | 公開 |
 | <a href="works/001-one-circle/"><img src="works/001-one-circle/preview/poster.jpg" width="240" alt=""></a> | **[ひとつの円](works/001-one-circle/)**<br>カットなしで変わり続け、最初の円に戻るループ | 23.4 秒 | Canvas 2D / WebGL 2 | 2026-12-23 | 公開 |
 <!-- WORKS:END -->
@@ -83,3 +84,5 @@ HyperFrames・FFmpeg・Python の場所は環境変数で指定できる。
 ## ライセンス
 
 [MIT License](LICENSE)。同梱の Three.js も MIT License（[shared/lib/three/LICENSE](shared/lib/three/LICENSE)）。
+
+例外として、`works/003-tokyo-station-drone/assets/` の街のデータは CC BY 4.0。国土交通省 Project PLATEAU の 3D 都市モデル（東京都千代田区・中央区）を加工したもので、出典と変更点は[作品の README](works/003-tokyo-station-drone/README.md#出典とライセンス)に書いている。
