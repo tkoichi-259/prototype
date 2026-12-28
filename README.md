@@ -77,12 +77,16 @@ HyperFrames・FFmpeg・Python の場所は環境変数で指定できる。
 | `shared/audio/` | 音を合成する Python の部品 |
 | `shared/styles/` | ギャラリーと作品ページの CSS |
 | `shared/lib/three/` | Three.js 0.187.0 |
+| `shared/lib/p5/` | p5.js 2.4.0（未改変。[読み込み方の決まり](shared/lib/p5/README.md)） |
 | `benchmarks/` | 比較の記録。`benchmarks.json` がテーマの台帳で、ギャラリーの Benchmarks もここから作る |
-| `templates/` | 新しい作品の雛形 |
+| `templates/` | 新しい作品の雛形（`three-video`・`canvas-motion`・`p5`） |
 | `scripts/` | 作品の追加、一覧の更新、書き出し、動画の検査、公開前の検査 |
 
 ## ライセンス
 
 [MIT License](LICENSE)。同梱の Three.js も MIT License（[shared/lib/three/LICENSE](shared/lib/three/LICENSE)）。
+
+p5.js 2.4.0 は LGPL-2.1（[shared/lib/p5/LICENSE](shared/lib/p5/LICENSE)）。配布物を変えずに独立したファイルとして読み込み、作品のコードとは結合していないので、`shared/lib/p5/p5.min.js` を置き換えれば別の版や改造した版に差し替えられる。
+対応する完全なソースコードは、このリポジトリの [Release](https://github.com/tkoichi-259/prototype/releases/tag/p5-v2.4.0-source) で配っている（[p5.js-2.4.0.tar.gz](https://github.com/tkoichi-259/prototype/releases/download/p5-v2.4.0-source/p5.js-2.4.0.tar.gz)、21,707,538 バイト、SHA-256 `b7a790b7b3dfd382fc7eece2402ba93e1aa6f4624eb7e933547c6c89dc286600`）。上流の公式タグは [processing/p5.js v2.4.0](https://github.com/processing/p5.js/tree/v2.4.0)。ビルドと差し替えの手順は [shared/lib/p5/README.md](shared/lib/p5/README.md#対応するソースコード)にある。
 
 例外として、`works/003-tokyo-station-drone/assets/` の街のデータは CC BY 4.0。国土交通省 Project PLATEAU の 3D 都市モデル（東京都千代田区・中央区）を加工したもので、出典と変更点は[作品の README](works/003-tokyo-station-drone/README.md#出典とライセンス)に書いている。

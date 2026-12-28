@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # 雛形から次の番号の作品を作り、works.json と README.md に「制作中」として載せる。
-#   ./scripts/new-work.sh <slug> --template three-video|canvas-motion --title "作品名"
+#   ./scripts/new-work.sh my-sketch --template p5 --title "作品名"
+# --template は canvas-motion・three-video・p5 のどれか
 set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 
-usage() { echo "Usage: $0 <slug> --template three-video|canvas-motion --title \"作品名\"" >&2; exit 2; }
+usage() { echo "Usage: $0 <slug> --template three-video|canvas-motion|p5 --title \"作品名\"" >&2; exit 2; }
 
 slug="" template="" title=""
 while (($#)); do
@@ -16,7 +17,7 @@ while (($#)); do
   esac
 done
 [[ $slug =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "slug は小文字英数字とハイフンにする: '$slug'" >&2; usage; }
-[[ $template == three-video || $template == canvas-motion ]] || usage
+[[ $template == three-video || $template == canvas-motion || $template == p5 ]] || usage
 [[ -n ${title// /} ]] || usage
 [[ $title != *[[:cntrl:]]* ]] || { echo "題名に改行やタブを入れない" >&2; usage; }
 
@@ -56,7 +57,7 @@ const number = (attribute) => Number(page.match(new RegExp(`${attribute}="([^"]*
 catalog.works.push({
   id, slug: SLUG, title: TITLE, subtitle: "（ひとことの説明）", date,
   durationSec: number("data-duration"), fps: number("data-fps"),
-  tech: TEMPLATE === "three-video" ? ["Three.js", "GLSL"] : ["Canvas 2D"],
+  tech: { "three-video": ["Three.js", "GLSL"], "canvas-motion": ["Canvas 2D"], p5: ["p5.js"] }[TEMPLATE],
   tags: TEMPLATE === "three-video" ? ["3D"] : ["モーショングラフィックス"],
   preview: `works/${name}/preview/poster.jpg`, path: `works/${name}/`, status: "draft",
 });

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>__WORK_TITLE__</title>
+    <link rel="icon" href="../../shared/styles/icon.svg">
+    <link rel="stylesheet" href="../../shared/styles/work.css">
+    <style>
+      /* p5.js は canvas に px の大きさを直接書くので、表示の大きさだけ上書きする */
+      #stage canvas { width: 100% !important; height: 100% !important; }
+    </style>
+    <script src="../../shared/core/boot.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="root" data-no-timeline data-start="0" data-duration="8" data-width="1920" data-height="1080" data-fps="60">
+      <div id="stage" role="img" aria-label="__WORK_TITLE__"></div>
+      <img class="work-poster" src="preview/poster.jpg" alt="">
+    </div>
+    <a class="work-back" href="../../index.html">← Gallery</a>
+    <!-- p5.js v2.4.0（LGPL-2.1）。未改変のまま独立したファイルとして読み、作品のコードとまとめない
+         ライセンス: ../../shared/lib/p5/LICENSE
+         対応するソースコード: https://github.com/tkoichi-259/prototype/releases/tag/p5-v2.4.0-source -->
+    <script src="../../shared/lib/p5/p5-offline.js"></script>
+    <script src="../../shared/lib/p5/p5.min.js"></script>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
